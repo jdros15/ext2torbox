@@ -13,6 +13,10 @@ EXTENSION = ROOT / 'extension'
 MAGNET = 'magnet:?xt=urn:btih:' + 'a' * 40 + '&dn=Linux'
 SEARCH = """<!DOCTYPE html>
 <meta name="csrf-token" content="session">
+<style>
+.btn-blocks { font: 16px/32px Arial; }
+.btn-blocks a { display: inline-block; vertical-align: top; height: 23px; line-height: 23px; }
+</style>
 <script>window.searchPageToken = "listing";</script>
 <table><tr><td><a class="torrent-title-link" href="/linux-357/">Linux</a>
 <div class="btn-blocks"><a class="dwn-btn search-magnet-btn" data-id="357"
@@ -81,6 +85,10 @@ def run(playwright, directory, extension=EXTENSION):
     page.fill('#apiKey', 'test-key')
     page.click('#save')
     expect(page.locator('article')).to_have_count(4)
+    assert worker.evaluate("""async () => {
+        const [script] = await chrome.scripting.getRegisteredContentScripts({ids: ['ext-buttons']})
+        return script.runAt
+    }""") == 'document_start'
     snapshot(page, 'downloads')
     print('Setup and authentication passed')
 
@@ -91,6 +99,11 @@ def run(playwright, directory, extension=EXTENSION):
         site.goto('https://ext.to' + path)
         host = site.locator('a + span')
         expect(host).to_have_count(1)
+        if path == '/browse/':
+            native = site.locator('.search-magnet-btn').bounding_box()
+            compact = host.bounding_box()
+            assert compact['height'] == native['height']
+            assert abs(compact['y'] - native['y']) < 0.5
         if path == '/linux-357/':
             expect(site.locator('.download-btn-file + [data-ext-torbox]')).to_have_count(1)
             snapshot(site, 'toolbar')

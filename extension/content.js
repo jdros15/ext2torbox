@@ -2,8 +2,8 @@
   if (globalThis.extToTorBox) return globalThis.extToTorBox()
   let directEnabled = false
   globalThis.extToTorBox = async () => {
-    const result = await chrome.runtime.sendMessage({ type: 'pageOptions' })
-    if (result?.ok && globalThis.extToTorBox) {
+    const result = await chrome.runtime.sendMessage({ type: 'pageOptions' }).catch(() => null)
+    if (result?.ok && globalThis.extToTorBox && directEnabled !== result.data.autoDownload) {
       directEnabled = result.data.autoDownload
       scan()
     }
@@ -143,7 +143,8 @@
 
   function readTheme(anchor, compact) {
     const style = getComputedStyle(anchor)
-    const height = anchor.offsetHeight
+    const rect = anchor.getBoundingClientRect()
+    const height = rect.height
     if (!height || anchor.matches(titleSelector)) return
     const theme = { height: height + 'px' }
     for (const prop of themeProperties) theme[prop] = style[prop]
@@ -161,7 +162,6 @@
     const parent = getComputedStyle(anchor.parentElement)
     const gap = /flex|grid/.test(parent.display) ? parseFloat(parent.columnGap) || 0 : 0
     const occupied = gap + (parseFloat(style.marginRight) || 0)
-    const rect = anchor.getBoundingClientRect()
     const previous = anchor.previousElementSibling?.getBoundingClientRect()
     const distance = previous && rect.left - previous.right
     const sameRow = previous && previous.bottom > rect.top && previous.top < rect.bottom
@@ -176,7 +176,7 @@
     const root = host.attachShadow({ mode: 'closed' })
     const compact = Boolean(node.closest('tr,.btn-blocks')) && !node.matches('.download-btn-magnet,.download-btn-file')
     root.innerHTML = '<style>' +
-      ':host{all:initial!important;display:inline-flex!important;vertical-align:middle!important;gap:var(--ext-tb-gap,5px)!important;margin-inline-start:var(--ext-tb-spacing,5px)!important}' +
+      ':host{all:initial!important;display:inline-flex!important;vertical-align:middle!important;gap:var(--ext-tb-gap,5px)!important;margin-inline-start:var(--ext-tb-spacing,5px)!important;top:var(--ext-tb-offset,0px)!important;position:relative!important}' +
       'button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;background:#1673bc;color:white;border:none;border-radius:3px;padding:0 13px;height:36px;font:700 12px system-ui;cursor:pointer}' +
       'button.compact{height:28px;width:30px;padding:0}button:hover{filter:brightness(1.12)}button:disabled{cursor:wait;opacity:.8}button:focus-visible{outline:3px solid #3686ff}' +
       'svg{width:1.2em;height:1.2em}' +
@@ -252,7 +252,7 @@
     const updates = []
     for (const [anchor, entry] of placed) {
       const styles = readTheme(anchor, entry.compact)
-      if (styles) updates.push({ ...entry, ...styles })
+      if (styles) updates.push({ anchor, ...entry, ...styles })
     }
     for (const { add, direct, host, theme, spacing, between } of updates) {
       Object.assign(add.style, theme)
@@ -261,6 +261,19 @@
         host.style.setProperty('--ext-tb-spacing', spacing)
       }
       if (host.style.getPropertyValue('--ext-tb-gap') !== between) host.style.setProperty('--ext-tb-gap', between)
+    }
+    // Inline controls may use a different baseline, even when their heights match.
+    const offsets = updates.filter(({ compact }) => compact).map(({ anchor, host }) => {
+      const rect = anchor.getBoundingClientRect()
+      const current = host.getBoundingClientRect()
+      const previous = parseFloat(host.style.getPropertyValue('--ext-tb-offset')) || 0
+      const top = current.top - previous
+      const offset = current.left >= rect.right && top < rect.bottom && top + current.height > rect.top
+        ? rect.top - top : 0
+      return { host, offset: offset + 'px' }
+    })
+    for (const { host, offset } of offsets) {
+      if (host.style.getPropertyValue('--ext-tb-offset') !== offset) host.style.setProperty('--ext-tb-offset', offset)
     }
   }
 
@@ -271,7 +284,7 @@
   const observer = new MutationObserver(changes => {
     if (changes.some(change => !change.target.hasAttribute('data-ext-torbox'))) schedule()
   })
-  observer.observe(document.documentElement, {
+  observer.observe(document, {
     childList: true, subtree: true, attributes: true,
     attributeFilter: ['href', 'data-id', 'data-magnet', 'class', 'style', 'data-theme', 'data-bs-theme', 'data-mode']
   })
@@ -286,7 +299,8 @@
     if (event.target.matches(selector + ',html,body')) schedule()
   }, options)
   document.fonts.addEventListener('loadingdone', schedule, options)
-  globalThis.extToTorBox()
+  scan()
+  void globalThis.extToTorBox()
   chrome.runtime.onMessage.addListener(function detach(message) {
     if (message.type !== 'detach') return
     observer.disconnect()

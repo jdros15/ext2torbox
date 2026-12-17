@@ -16,7 +16,7 @@ async function settings() {
 
 async function register(site) {
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [scriptId] })
-  const script = { id: scriptId, matches: [match(site)], js: ['content.js'] }
+  const script = { id: scriptId, matches: [match(site)], js: ['content.js'], runAt: 'document_start' }
   if (existing.length) await chrome.scripting.updateContentScripts([script])
   else await chrome.scripting.registerContentScripts([script])
 }
