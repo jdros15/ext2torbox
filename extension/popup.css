@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  --mint: #68eac5;
+  --muted: #a0adbe;
+  --line: #273343;
+  --bg: #101721;
+  color: #f3f7fa;
+  background: var(--bg);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden], #symbols { display: none !important }
+body { font: inherit; width: 400px; margin: 0; max-height: 600px; overflow: auto }
+svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none }
+button, input { font: inherit; color: inherit; border: none; background: none; padding: 0 }
+button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; border-radius: 7px }
+button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+button:disabled { opacity: .55; cursor: default }
+button:hover:enabled { filter: brightness(1.15) }
+header, nav, .line, .field, .privacy, .actions, .file, .meta, .row { display: flex; align-items: center; gap: 10px }
+header { padding: 0 21px; height: 62px; border-bottom: 1px solid var(--line) }
+strong { display: flex; align-items: center; gap: 6px; font-size: 17px; letter-spacing: -.35px }
+strong svg { color: var(--mint); width: 16px; stroke-width: 2.5 }
+#status { margin-left: auto; font-size: 12px; color: var(--muted) }
+#status:before { display: inline-block; content: ""; background: var(--mint); width: 6px; height: 6px; margin: 0 6px 2px; border-radius: 50% }
+.icon { width: 32px; height: 32px; color: var(--muted); flex: none }
+.icon:hover:enabled, #reveal[aria-pressed=true] { color: var(--mint); background: #69ffda12 }
+h1, h2, p { margin: 0 }
+h1 { font-size: 20px; letter-spacing: -.8px; font-weight: 650; line-height: 1.25 }
+h2 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+p { color: var(--muted) }
+.hero { padding: 14px 23px; background: url(box.svg) no-repeat right 1px center / 80px auto, linear-gradient(110deg,transparent 30%, #14272f); border-bottom: 1px solid var(--line) }
+#setup:has(#edit:not([hidden])) .hero { display: none }
+#config { padding: 12px 23px }
+label { font-weight: 600; font-size: 14px }
+.line { justify-content: space-between }
+.text { color: var(--mint); font-size: 12px }
+.field { border-radius: 9px; padding: 0 8px 0 13px; border: 1px solid #364354; background: #0a111b; color: var(--muted); margin-top: 4px }
+.field:focus-within { border-color: var(--mint); box-shadow: 0 0 0 3px #66e7c214 }
+input { flex: 1; min-width: 0; outline: none; height: 36px; font-size: 14px; color: #fff }
+input::placeholder { color: #8392a5 }
+.field + p { font-size: 12px; margin: 4px 0 12px }
+.primary { background: var(--mint); color: #092c29; font-size: 14px; width: 100%; height: 44px; border-radius: 9px; font-weight: 700; gap: 10px }
+.primary svg { stroke-width: 2.3 }
+.privacy { margin-top: 8px; font-size: 12px; color: var(--muted); gap: 6px; justify-content: center }
+.privacy svg { width: 14px; height: 14px }
+#edit { border-top: 1px solid var(--line); margin-top: 9px; padding-top: 9px }
+.options { margin: 9px 0; border-block: 1px solid var(--line) }
+.options label { font-size: 13px; cursor: pointer; padding: 6px 0 }
+.options small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4 }
+.options input { appearance: none; flex: none; width: 34px; height: 20px; border-radius: 12px; background: #475568; cursor: pointer; margin: 0 }
+.options input::before { display: block; content: ""; width: 14px; height: 14px; margin: 3px; background: white; border-radius: 50% }
+.options input:checked { background: var(--mint) }
+.options input:checked::before { transform: translateX(14px); background: #103330 }
+.options input:focus-visible { outline: 2px solid white; outline-offset: 3px }
+#multiRow { padding-top: 0; color: var(--muted); font-weight: 400 }
+select { background: #1e2c3b; border: 1px solid #364354; border-radius: 6px; padding: 4px; color: white; font: inherit }
+#notice { padding: 11px 21px; overflow-wrap: anywhere; background: #163732; color: #9afbdd }
+#notice.error { color: #ffc1bd; background: #3b232a }
+nav { padding: 0 21px; gap: 24px; border-bottom: 1px solid var(--line) }
+nav button:not(.icon) { border-radius: 0; border-bottom: 2px solid transparent; height: 48px; font-size: 14px; color: var(--muted) }
+nav button[aria-pressed=true] { border-color: var(--mint); color: var(--mint) }
+#refresh { margin-left: auto }
+#refresh:disabled svg { animation: spin 1s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+.scroll { max-height: 396px; overflow: auto; scrollbar-width: thin; scrollbar-color: #3c495b transparent }
+article, .file { padding: 13px 20px; border-bottom: 1px solid var(--line) }
+article:last-child, .file:last-child { border: none }
+.row { justify-content: space-between }
+.name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.meta { color: var(--muted); font-size: 12px; margin-top: 6px; gap: 9px; flex-wrap: wrap }
+.state { color: #9ec7ff; font-weight: 600 }
+.ready { color: var(--mint) }
+.actions { margin-top: 10px; gap: 8px; flex-wrap: wrap }
+.file > div, .file > label { flex: 1; min-width: 0; font: inherit }
+.file > label { cursor: pointer }
+.file .small { flex: none }
+.small { padding: 6px 10px; font-size: 12px; background: #223041; color: #deeafa }
+.small svg, .text svg { width: 15px; height: 15px }
+.small.highlight, #zip { color: var(--mint); background: #1b3939 }
+.danger, .danger:hover:enabled { color: #ff9f9f }
+.icon.danger { color: #99a6b7 }
+.icon.danger:hover:enabled { color: #ff9f9f; background: #fc898911 }
+progress { display: block; height: 5px; width: 100%; border: none; margin-top: 10px }
+progress::-webkit-progress-bar { background: #2a3647; border-radius: 3px }
+progress::-webkit-progress-value { background: var(--mint); border-radius: 3px }
+.monitor progress { height: 8px; margin: 7px 0 9px }
+.monitor .percent { margin-left: auto; color: var(--mint); font-size: 19px; font-weight: 650 }
+.monitor .stats { font-variant-numeric: tabular-nums; justify-content: space-between }
+.watching { font-size: 12px; margin: 14px 0 0; color: var(--muted) }
+.watching::before { content: ""; display: inline-block; border-radius: 50%; background: var(--mint); width: 6px; height: 6px; margin: 0 7px 2px 0 }
+#paging, #files .line { padding: 14px 20px }
+#paging { border-top: 1px solid var(--line); color: var(--muted) }
+#back svg { transform: rotate(180deg) }
+#showAll { margin: 0 20px 15px }
+#torrentName { margin: 0 20px 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+body:has(#files:not([hidden])) { display: flex; flex-direction: column }
+header, #notice { flex: none }
+#files:not([hidden]) { display: flex; flex-direction: column; min-height: 0 }
+#files > :not(.scroll) { flex: none }
+#fileList { border-top: 1px solid var(--line) }
+#files #selection { background: #172230; border-top: 1px solid var(--line); padding: 9px 18px; gap: 8px }
+#selection label { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 12px }
+#selectionCount { color: var(--muted); font-size: 12px; margin-right: auto }
+#files input[type=checkbox] { flex: none; margin: 0; width: 16px; height: 16px; accent-color: var(--mint); cursor: pointer }
+#files input:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+.file:has(input:checked) { background: #64edc60d }
+.file { padding-inline: 18px; gap: 9px }
+.file { justify-content: space-between; overflow-wrap: anywhere }
+.file small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted) }
+.empty { text-align: center; color: var(--muted); padding: 44px 25px; overflow-wrap: anywhere }
+.empty img { width: 132px; display: block; margin: -25px auto 6px }
+.empty h2 { color: white; margin-bottom: 6px }
+dialog { width: 340px; padding: 21px; background: #17212e; color: inherit; border: 1px solid #324155; border-radius: 14px }
+dialog::backdrop { background: #020912cc }
+dialog p { margin-top: 10px; overflow-wrap: anywhere }
+dialog form { margin-top: 18px }
+#targetName { color: #fff; max-height: 66px; overflow: auto }
+dialog .danger { background: #492530 }

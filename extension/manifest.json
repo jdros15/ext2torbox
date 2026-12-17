@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "EXT to TorBox",
+  "version": "1.4.0",
+  "minimum_chrome_version": "116",
+  "description": "Send torrents from EXT to TorBox in place and manage your TorBox downloads from the toolbar.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "EXT to TorBox",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage", "scripting", "downloads", "clipboardWrite", "alarms", "offscreen", "notifications"],
+  "host_permissions": ["https://api.torbox.app/*", "https://ext.to/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" }
+}

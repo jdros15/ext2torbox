@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EXT to TorBox</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M10 10a6 6 0 1 1 4 4l-3 3H8v3H3v-3z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-4l3 3m-6 0h6V3M21 14a9 9 0 0 1-15 4l-3-3m6 0H3v6"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></symbol>
+  </svg>
+  <header>
+    <img src="icons/mark.svg" alt="" width="30" height="30">
+    <strong>EXT <svg><use href="#arrow"/></svg> TorBox</strong>
+    <span id="status" hidden>Connected</span>
+    <button id="settings" class="icon" title="Settings" aria-label="Settings" hidden><svg><use href="#tune"/></svg></button>
+  </header>
+  <div id="notice" role="status" hidden></div>
+  <main id="setup" hidden>
+    <div class="hero">
+      <h1 id="title">Connect to TorBox</h1>
+    </div>
+    <form id="config" autocomplete="off">
+      <label for="apiKey">TorBox API key</label>
+      <div class="field">
+        <svg><use href="#key"/></svg>
+        <input id="apiKey" type="password" placeholder="Paste your API key" spellcheck="false" required>
+        <button class="icon" type="button" id="reveal" aria-label="Show key" title="Show key"><svg><use href="#eye"/></svg></button>
+      </div>
+      <p id="keyHint">Find your API key in your TorBox account settings.</p>
+      <div class="line">
+        <label for="site">EXT website</label>
+        <button type="button" class="text" id="reset">Reset to default</button>
+      </div>
+      <div class="field">
+        <svg><use href="#globe"/></svg>
+        <input id="site" placeholder="https://ext.to" required spellcheck="false">
+      </div>
+      <section class="options">
+        <label class="line">
+          <span>Open popup after adding a torrent<small>Direct downloads skip it for cached torrents.</small></span>
+          <input id="openAfterAdd" type="checkbox" role="switch" checked>
+        </label>
+        <label class="line">
+          <span>Show “Download with TorBox”<small>Cached files download immediately.</small></span>
+          <input id="autoDownload" type="checkbox" role="switch">
+        </label>
+        <label class="line" id="cacheRow" hidden>
+          <span>Start download when caching finishes<small>Leave off to get a notification instead.</small></span>
+          <input id="downloadAfterCache" type="checkbox" role="switch">
+        </label>
+        <label class="line" id="multiRow" hidden>Multiple files
+          <select id="multiFile">
+            <option value="choose">Choose in popup</option>
+            <option value="largest">Download largest file</option>
+          </select>
+        </label>
+        <label class="line">
+          <span>Use download manager<small>Enable browser capture in IDM or AB first.</small></span>
+          <input id="useManager" type="checkbox" role="switch">
+        </label>
+      </section>
+      <button class="primary" id="save"><span>Connect to TorBox</span><svg><use href="#arrow"/></svg></button>
+      <div class="privacy"><svg><use href="#lock"/></svg>Key saved locally and sent only to TorBox</div>
+      <div id="edit" class="line" hidden>
+        <button type="button" class="text" id="cancel">Back to downloads</button>
+        <button type="button" class="text danger" id="disconnect">Disconnect</button>
+      </div>
+    </form>
+  </main>
+  <main id="manager" hidden>
+    <nav>
+      <button id="torrents" aria-pressed="true">Downloads</button>
+      <button id="queue" aria-pressed="false">Queue</button>
+      <button id="refresh" class="icon" title="Refresh" aria-label="Refresh"><svg><use href="#sync"/></svg></button>
+    </nav>
+    <div id="list" class="scroll"></div>
+    <button id="showAll" class="text" hidden>Show all downloads</button>
+    <div class="line" id="paging" hidden>
+      <button id="prev" class="text">Previous</button>
+      <span id="page"></span>
+      <button id="next" class="text">Next</button>
+    </div>
+  </main>
+  <main id="files" hidden>
+    <div class="line">
+      <button id="back" class="text"><svg><use href="#arrow"/></svg> Downloads</button>
+      <button class="small" id="zip"><svg><use href="#download"/></svg>Download ZIP</button>
+    </div>
+    <h2 id="torrentName"></h2>
+    <div id="selection" class="line" hidden>
+      <label><input type="checkbox" id="selectAll"> Select all</label>
+      <span id="selectionCount" aria-live="polite"></span>
+      <button id="copySelected" class="small highlight" disabled><svg><use href="#copy"/></svg>Copy selected links</button>
+    </div>
+    <div id="fileList" class="scroll"></div>
+  </main>
+  <dialog aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete from TorBox?</h2>
+    <p id="targetName"></p>
+    <p>This permanently removes the torrent from your TorBox account.</p>
+    <form method="dialog" class="line">
+      <button class="small" value="cancel" autofocus>Cancel</button>
+      <button class="small danger" value="delete">Delete</button>
+    </form>
+  </dialog>
+</body>
+</html>
