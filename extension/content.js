@@ -2,10 +2,11 @@
   if (globalThis.extToTorBox) return globalThis.extToTorBox()
   let directEnabled = false
   globalThis.extToTorBox = async () => {
+    schedule()
     const result = await chrome.runtime.sendMessage({ type: 'pageOptions' }).catch(() => null)
     if (result?.ok && globalThis.extToTorBox && directEnabled !== result.data.autoDownload) {
       directEnabled = result.data.autoDownload
-      scan()
+      schedule()
     }
   }
 
@@ -282,7 +283,7 @@
     if (!frame) frame = requestAnimationFrame(() => { frame = null; scan() })
   }
   const observer = new MutationObserver(changes => {
-    if (changes.some(change => !change.target.hasAttribute('data-ext-torbox'))) schedule()
+    if (changes.some(change => !change.target.hasAttribute?.('data-ext-torbox'))) schedule()
   })
   observer.observe(document, {
     childList: true, subtree: true, attributes: true,
@@ -290,6 +291,13 @@
   })
   const events = new AbortController()
   const options = { signal: events.signal }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) void globalThis.extToTorBox()
+    else schedule()
+  }, options)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) schedule()
+  }, options)
   window.addEventListener('resize', schedule, options)
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', schedule, options)
   document.addEventListener('load', event => {
@@ -299,9 +307,15 @@
     if (event.target.matches(selector + ',html,body')) schedule()
   }, options)
   document.fonts.addEventListener('loadingdone', schedule, options)
-  scan()
+  // A previous extension instance can leave inert controls in an open document.
+  for (const host of document.querySelectorAll('span[data-ext-torbox]')) host.remove()
   void globalThis.extToTorBox()
-  chrome.runtime.onMessage.addListener(function detach(message) {
+  chrome.runtime.onMessage.addListener(function detach(message, sender, respond) {
+    if (message.type === 'checkButtons') {
+      schedule()
+      respond(true)
+      return
+    }
     if (message.type !== 'detach') return
     observer.disconnect()
     events.abort()

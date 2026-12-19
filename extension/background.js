@@ -16,27 +16,48 @@ async function settings() {
 
 async function register(site) {
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [scriptId] })
-  const script = { id: scriptId, matches: [match(site)], js: ['content.js'], runAt: 'document_start' }
+  const script = { id: scriptId, matches: [match(site)], js: ['content.js'], runAt: 'document_start',
+    persistAcrossSessions: true }
   if (existing.length) await chrome.scripting.updateContentScripts([script])
   else await chrome.scripting.registerContentScripts([script])
+}
+
+function inject(tabId) {
+  return chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] })
 }
 
 // Registration covers future navigations. Also update pages the user already has open.
 async function updatePages(site, previous) {
   const tabs = await chrome.tabs.query({ url: [...new Set([match(site), match(previous)])] })
-  await Promise.allSettled(tabs.map(tab => {
+  await Promise.allSettled(tabs.filter(tab => !tab.discarded).map(tab => {
     if (new URL(tab.url).origin !== site) return chrome.tabs.sendMessage(tab.id, { type: 'detach' })
-    return chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
+    return inject(tab.id)
   }))
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-  await restoreJobs()
+async function restorePages() {
   const { site } = await settings()
   await register(site)
   await updatePages(site, site)
-})
+}
+
+chrome.runtime.onInstalled.addListener(restoreJobs)
+chrome.runtime.onInstalled.addListener(restorePages)
 chrome.runtime.onStartup.addListener(restoreJobs)
+chrome.runtime.onStartup.addListener(restorePages)
+
+// A restored tab can start loading before registration and miss the startup query.
+chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+  if (change.status !== 'complete' || !tab.url?.startsWith('https://') || tab.discarded) return
+  const { site } = await local.get({ site: DEFAULT_SITE })
+  if (new URL(tab.url).origin !== site) return
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: 'checkButtons' }, { frameId: 0 })
+  } catch {
+    // The tab may close or navigate away before injection.
+    await inject(tabId).catch(() => {})
+  }
+})
 
 async function configure(message, current) {
   const site = siteOrigin(message.site)

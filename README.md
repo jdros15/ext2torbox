@@ -51,6 +51,8 @@ With Python, Playwright and its Chromium build installed, run `python tests/smok
 
 The integration follows the [TorBox torrent guide](https://api-docs.torbox.app/docs/torrents) and [TorBox API schema](https://api.torbox.app/openapi.json).
 
+Run `python tests/restore.py` to check button recovery after document replacement, missed injection on a reopened tab, and a Chromium restart using the same temporary profile.
+
 Run `python tests/popup.py` to check automatic opening of Chromium's toolbar popup, navigation to the added torrent, delayed file lists and the opt-out setting.
 
 Run `python tests/automatic.py` with the additional `cryptography` package to check the direct-download controls, toolbar font and spacing, background alarms, cancellation and manager capture. This test uses a temporary local HTTPS server and a second test extension to observe the file request.
